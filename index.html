@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>女僕咖啡廳 計算器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body{
+                    background:
+                    radial-gradient(circle at top,
+                        rgba(236, 72, 153, 0.2) 0%, /* 頂部霓虹粉微光 */
+                        transparent 45%),
+                    linear-gradient(
+                        180deg,
+                        #1a0916 0%,   /* 極深紫羅蘭 */
+                        #2d0d26 30%,  /* 魅惑暗梅 */
+                        #3b1332 70%,  /* 宣傳圖背底中段 */
+                        #140511 100%  /* 底部收尾 */
+                    );
+                    background-attachment: fixed;
+                }
+                .qty-input::-webkit-outer-spin-button,
+                .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+                .rate-input::-webkit-outer-spin-button,
+                .rate-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+                @media (max-width: 768px) {
+                    #item-list > div {
+                        background: white;
+                        border-radius: 1rem;
+                        margin-bottom: 0.75rem;
+                        overflow: hidden;
+                    }
+                    .qty-input {
+                        width: 56px !important;
+                    }
+                }
+                :root {
+                    color-scheme: dark;
+                    --wine-black: #13070e;
+                    --wine-deep: #2c0a25;
+                    --plum: #571540;
+                    --mauve: #8e3a70;
+                    --pink: #ff5ca8;
+                    --pink-light: #ffd0e6;
+                    --cream: #fff1f8;
+
+                }
+                body {
+                    color: var(--cream) !important;
+                    background:
+                        
+                        linear-gradient(180deg, #12070d 0%, #300c29 35%, #5c1747 68%, #16070f 100%) !important;
+                    background-attachment: fixed !important;
+                }
+                header h1 {
+                    color: #ff83bd !important;
+                    text-shadow: 0 2px 16px rgba(255, 75, 161, 0.48);
+                }
+                header a, .threads-link { color: var(--pink-light) !important; }
+                #item-list,
+                .max-w-4xl > .bg-white,
+                details {
+                    background: white !important;
+                    border-color: #2b072c !important;
+                    box-shadow: 0 18px 45px rgba(12, 2, 10, 0.48) !important;
+                    backdrop-filter: blur(12px);
+                }
+                #item-list > div {
+                    border-color: rgba(255, 185, 219, 0.16) !important;
+                }
+                #item-list > div:hover { background: rgba(253, 211, 235, 0.22) !important; }
+                #item-list img { border-color: rgba(255, 192, 224, 0.34) !important; background: #351126 !important; }
+                #item-list h3 { color:#2b072c !important; }
+                #item-list p.text-sm { color: #5e143b !important; }
+                #item-list p.text-amber-700 { color: #fc268a !important; }
+
+                #item-list .inline-block { background: rgba(255, 104, 177, 0.18) !important; color: #ff5ca8 !important;border: none !important; }
+                
+                #item-list .inline-flex { background: #ffffff !important;  border-color: rgba(255, 159, 206, 0.15) !important;}
+                #item-list button { color: #4a153b !important; border-color: rgba(255, 159, 206, 0.15) !important;}
+                .qty-input, .rate-input { color: #4a153b !important; background: transparent !important; }
+
+                #image-modal, #list-modal { background: rgba(16, 3, 12, 0.88) !important; }
+                #list-modal > div, #list-content { background: #341129 !important; color: var(--cream) !important; }
+                #list-modal .border-slate-200 { border-color: rgba(255, 181, 219, 0.2) !important; }
+                [onclick="exportList()"] {
+                    background: linear-gradient(135deg, #ff4f9e, #9a2d76) !important;
+                    box-shadow: 0 14px 30px rgba(99, 14, 65, 0.55) !important;
+                }
+                .fixed.bottom-0.left-0.right-0 {
+                    border-top: 3px solid #140511;
+                    background:     rgba(225, 217, 233, 0.9) !important;
+                }
+                .fixed.bottom-0 .bg-slate-900,
+                .fixed.bottom-0 .bg-amber-900 {
+                    background: linear-gradient(135deg, #361027, #6b2354) !important;
+                }
+                #krw-total, #twd-total, #md-only-total, #md-bonus-count { color: #ff8fc5 !important; }
+                #exchange-rate { border-color: rgba(255, 153, 205, 0.55) !important; color: #ffd4e8 !important; }
+                #md-progress { background: linear-gradient(90deg, #ff4e9e, #d951c8) !important; }
+                #md-status { background: rgba(255, 103, 178, 0.18) !important; color: #ff74b5 !important; }
+                .bg-amber-50, .bg-blue-50 {
+                    background: rgba(91, 27, 70, 0.8) !important;
+                    border-color: rgba(255, 131, 191, 0.34) !important;
+                }
+                .bg-amber-200, .bg-blue-200 { background: rgba(255, 125, 188, 0.2) !important; }
+                .text-amber-900, .text-blue-900, .text-blue-400, .text-blue-600 { color: #ffc3df !important; }
+                .text-slate-600, .text-slate-700, .text-slate-800, .text-slate-500 { color: #e9bfd5 !important; }
+                details summary { color: #ffd2e7 !important; }
+                details li { color: #e6b5cf !important; }
+    </style>
+</head>
+<div id="image-modal" class="fixed inset-0 z-[999] hidden items-center justify-center bg-black/90 p-4">    
+    <button onclick="closeImageModal()" class="absolute top-4 right-4 text-white text-4xl font-light hover:scale-110 transition-transform">×</button>
+    <img id="modal-image" src="" class="max-w-full max-h-full rounded-2xl shadow-2xl">
+</div>
+
+<!-- 購物清單 Modal -->
+<div id="list-modal"
+     class="fixed inset-0 z-[999] hidden items-center justify-center bg-black/80 p-4">
+
+    <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-pink-500/30 shadow-2xl overflow-hidden">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-pink-950 px-5 py-4 bg-slate-950">
+            <h2 class="text-xl font-black text-pink-100">
+                🛒 購物清單
+            </h2>
+
+            <button onclick="closeListModal()"
+                class="text-3xl leading-none text-pink-400 hover:text-pink-200 transition-colors">
+                ×
+            </button>
+        </div>
+
+        <!-- Content -->
+        <div id="list-content"
+             class="max-h-[70vh] overflow-y-auto p-5 space-y-4 bg-slate-900">
+        </div>
+
+        <!-- Footer -->
+        <div class="border-t border-pink-950 bg-slate-950 px-5 py-4">
+            <div class="flex items-center justify-between">
+                <span class="text-lg font-bold text-pink-300/70">
+                    總金額
+                </span>
+
+                <span id="list-total"
+                      class="text-2xl font-black text-pink-500">
+                    ₩0
+                </span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<body class="text-slate-200">
+    <!-- 右下角生成清單懸浮按鈕 -->
+    <button onclick="exportList()" title="生成購物清單" 
+        class="fixed right-6 bottom-[330px] z-[100] flex h-14 w-14 items-center justify-center rounded-full
+        bg-gradient-to-br from-pink-500 to-rose-600 
+        text-white shadow-2xl shadow-pink-950/50
+        ring-1 ring-white/20
+        transition-all duration-300
+        hover:scale-110 hover:brightness-110
+        active:scale-95 group">
+
+        <svg xmlns="http://www.w3.org/2000/svg" 
+            class="h-8 w-8 drop-shadow-sm" 
+            fill="none" 
+            viewBox="0 0 24 24" 
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M14 5l7 7m0 0l-7 7m7-7H3" />
+        </svg>
+
+        <span class="absolute right-full mr-3 hidden rounded-lg bg-slate-950 border border-pink-500/30 px-3 py-1.5 text-xs font-bold text-pink-200 shadow-lg backdrop-blur group-hover:block whitespace-nowrap">
+            生成清單
+        </span>
+    </button>
+
+    <div class="max-w-4xl mx-auto p-4 pb-[340px]">
+        <header class="mb-6 text-center">
+            <h1 class="text-3xl font-black text-pink-500 tracking-widest uppercase drop-shadow-[0_2px_10px_rgba(236,72,153,0.3)]">𝓢𝓪𝓵𝓸𝓷 𝓭𝓮 𝓛𝓮𝓫𝓸𝓶</h1>
+            <a href="https://www.threads.net/@ngc2237.rose" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 text-base font-medium text-pink-300/70 hover:text-pink-400 transition-colors mt-1"
+            aria-label="Threads：@ngc2237.rose">
+                <i class="fa-brands fa-threads"></i>
+                <span>𝒏𝒈𝒄𝟐𝟐𝟑𝟕.𝒓𝒐𝒔𝒆</span>
+            </a>
+        </header>
+
+        <!-- 商品清單 -->
+        <div class="bg-slate-900/60 backdrop-blur rounded-2xl shadow-2xl overflow-hidden ring-1 ring-pink-500/10 mb-8 border border-pink-950/50">
+            <div id="item-list" class="divide-y divide-pink-950/30">
+                <script>
+                    const products = [
+                        { kr: "아크릴 스탠드", cn: "立牌", image: "images/1.png", price: 15000, category: "Theme MD", purchaseLimit: "16款，各款限購 3 個" },
+                        { kr: "스위츠 아크릴 스탠드", cn: "甜點立牌", image: "images/2.png", price: 15000, category: "Theme MD", purchaseLimit: "16款，各款限購 3 個" },
+                        { kr: "메이드와 집사 아크릴 블록", cn: "壓克力磚透卡組", image: "images/3.png", price: 30000, category: "Theme MD", purchaseLimit: "8款，各款限購 3 個" },
+                        { kr: "SD Couple 아크릴 블록", cn: "SD飯友小卡組", image: "images/4.png", price: 15000, category: "Theme MD", purchaseLimit: "8款，各款限購 3 個" },
+                        { kr: "네임 플레이트 패키지", cn: "名牌吊飾組", image: "images/5.png", price: 13500, category: "Theme MD", purchaseLimit: "16款，各款限購 3 個" },
+                        { kr: "데코 포토팩", cn: "寫真小卡組（8款隨機1）", image: "images/6.png", price: 5000, category: "Theme MD", purchaseLimit: "8組隨機 1 組，限購 20 個", maxQty: 20 },
+                        { kr: "스위츠 아크릴 스탠드", cn: "甜點壓克力磁鐵（8款隨機1）", image: "images/7.png", price: 7000, category: "Theme MD", purchaseLimit: "8款隨機 1 款，限購 10 個", maxQty: 10 },
+                        { kr: "하트 캔뱃지", cn: "心形徽章（8款隨機1）", image: "images/8.png", price: 5000, category: "Theme MD", purchaseLimit: "8款隨機 1 款，限購 10 個", maxQty: 10 },
+                        { kr: "아크릴 캔뱃지 프레임", cn: "心形徽章裝飾框", image: "images/9.png", price: 17000, category: "Theme MD", purchaseLimit: "單款，限購 3 個", maxQty: 3 },
+                        { kr: "컬렉션 포토카드", cn: "隨機卡包（16款隨機3）", image: "images/10.png", price: 5000, category: "Theme MD", purchaseLimit: "16款隨機 3 款，限購 20 個", maxQty: 20 },
+                        { kr: "레봄 필름 인화사진", cn: "相卡（店內限定）", image: "images/11.png", price: 2000, category: "Theme MD", purchaseLimit: "8款，各款限購 5 個" },
+                        { kr: "레봄 조각 스티커", cn: "貼紙（店內限定）", image: "images/12.png", price: 2000, category: "Theme MD", purchaseLimit: "8款，各款限購 5 個" },
+                        { kr: "LEBOM Print Drink", cn: "拉花飲品（ver.A 8款隨機1）", image: "images/13.png", price: 6900, category: "Cafe Drink", purchaseLimit: "限購 1 杯；飲品合計每人限 2 杯", maxQty: 1 },
+                        { kr: "LEBOM Signature", cn: "阿芙佳朵（ver.A 8款隨機1）", image: "images/14.png", price: 6800, category: "Cafe Drink", purchaseLimit: "飲品合計每人限 2 杯" },
+                        { kr: "Salon Special", cn: "沙龍特調汽水（ver.A 8款隨機1）", image: "images/15.png", price: 7900, category: "Cafe Drink", purchaseLimit: "飲品合計每人限 2 杯" },
+                        { kr: "Royal Fruit Parfait", cn: "皇家水果聖代（心型杯墊8款隨機1）", image: "images/16.png", price: 14500, category: "Cafe Dessert", purchaseLimit: "限購 1 份", maxQty: 1 }
+                    ];
+
+                    document.write(products.map((p, i) => `
+                        <div class="transition-colors hover:bg-pink-950/10 border-b border-pink-950/20">
+                            <div class="p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                                
+                                <div class="flex items-center gap-4 flex-1 min-w-0">
+                                    <!-- 縮圖容器 -->
+                                    <div class="flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl border border-pink-950 bg-slate-950 shadow-inner shrink-0">
+                                        <img src="${p.image || 'images/default.jpg'}" onclick="openImageModal('${p.image || 'images/default.jpg'}')" class="w-full h-full object-cover rounded-xl cursor-zoom-in hover:scale-105 transition-transform duration-300">
+                                    </div>
+
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                                            <!-- 標籤樣式調整 -->
+                                            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${p.category === 'Theme MD' ? 'bg-pink-950/60 text-pink-300 border border-pink-800/30' : 'bg-purple-950/60 text-purple-300 border border-purple-800/30'}">
+                                                ${p.category}
+                                            </span>
+                                        </div>
+
+                                        <h3 class="font-black text-pink-100 leading-tight text-base md:text-lg break-words">
+                                            ${p.kr || ''}
+                                        </h3>
+
+                                        <p class="text-sm text-pink-300/50 mt-1 break-words">
+                                            ${p.cn || ''}
+                                        </p>
+
+                                        ${p.purchaseLimit ? `<p class="text-xs font-bold text-rose-400 mt-1">限購：${p.purchaseLimit}</p>` : ''}
+
+                                        <p class="font-black text-lg mt-2" style="color: #74073b !important;">
+                                            ${p.price.toLocaleString()} ₩
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-end md:justify-center shrink-0">
+                                    <div class="inline-flex items-center rounded-xl border overflow-hidden shadow-sm">
+                                        <button
+                                            onclick="changeQty(${i}, -1)"
+                                            class="w-10 h-10 flex items-center justify-center transition-colors border-r text-lg font-extrabold">
+                                            -
+                                        </button>
+
+                                        <input
+                                            type="number"
+                                            id="qty-${i}"
+                                            value="0"
+                                            min="0"
+                                            max="${p.maxQty || ''}"
+                                            data-price="${p.price}"
+                                            class="qty-input w-14 h-10 text-center font-black outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                            oninput="calculate()">
+
+                                        <button
+                                            onclick="changeQty(${i}, 1)"
+                                            class="w-10 h-10 flex items-center justify-center transition-colors border-l text-lg font-extrabold">
+                                            +
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join(''));
+                </script>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部計價面板 -->
+    <div class="fixed bottom-0 left-0 right-0 z-50 bg-slate-950/90 backdrop-blur-md border-t-2 border-pink-800/50 shadow-2xl p-4">
+        <div class="max-w-4xl mx-auto space-y-3">
+            
+            <div class="flex gap-2 text-white">
+                <div class="flex-1 bg-slate-900 border border-pink-950 rounded-xl p-3 flex justify-between items-center">
+                    <span class="text-[10px] font-bold text-pink-400">KRW</span>
+                    <span class="text-xl font-black text-pink-400"><span id="krw-total">0</span> ₩</span>
+                </div>
+                
+                <div class="flex-1 bg-gradient-to-r from-pink-950 to-purple-950 border border-pink-800/40 rounded-xl p-3 flex justify-between items-center text-white">
+                    <div class="flex items-center gap-1">
+                        <span class="text-[10px] font-bold text-pink-200">KRW ÷</span>
+                        <input type="number" id="exchange-rate" value="44" min="1" step="1" 
+                            aria-label="韓幣換算除數"
+                            class="rate-input w-4 text-right bg-transparent text-[10px] border-b border-dotted border-pink-400/50 font-bold text-pink-200 outline-none" 
+                            oninput="calculate()">
+                    </div>
+                    
+                    <span class="text-xl font-black text-pink-100">
+                        <span class="text-sm font-normal mr-1">NT$</span><span id="twd-total">0</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- 滿額贈區塊 -->
+            <div class="bg-pink-100/80 border border-pink-300 rounded-xl p-3">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-xs font-bold text-pink-900">🎁 Theme MD 滿額贈卡（每人上限 4 張）</span>
+                    <span id="md-status"
+                        class="text-[10px] font-bold px-2 py-0.5 rounded
+                                bg-pink-200 border border-pink-400">
+                        未達標
+                    </span>
+                </div>
+
+                <div class="w-full bg-pink-200 rounded-full h-2 mb-2">
+                    <div id="md-progress"
+                        class="bg-pink-500 h-full rounded-full transition-all duration-500"></div>
+                </div>
+
+                <div class="flex justify-between text-xs font-bold text-pink-800">
+                    <span>獲得小卡：<span id="md-bonus-count" class="text-pink-600 text-lg">0</span> 張</span>
+                    <span>(MD總計: <span id="md-only-total">0</span> ₩)</span>
+                </div>
+            </div>
+
+            <!-- 咖啡廳特典 -->
+            <div class="bg-violet-100/80 border border-violet-300 rounded-xl p-3">
+                <div class="flex justify-between text-xs font-bold mb-2">
+                    <span class="text-violet-900">☕ 咖啡廳特典</span>
+                    <span class="text-violet-700">飲品每人限 2 杯</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 text-[11px] font-bold text-violet-800">
+                    <div>飲品小卡：<span id="drink-bonus" class="text-pink-600 text-base">0</span> 張</div>
+                    <div>甜點立牌組：<span id="dessert-bonus" class="text-pink-600 text-base">0</span> 組</div>
+                </div>
+
+                <div id="limit-warning"
+                    class="hidden mt-2 text-[10px] font-bold
+                            text-red-700 bg-red-100 border border-red-300
+                            p-1 rounded text-center">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function changeQty(index, delta) {
+            const input = document.getElementById(`qty-${index}`);
+            const product = products[index];
+            let maxQty = product.maxQty ?? Infinity;
+
+            if (product.category === "Cafe Drink") {
+                const otherDrinkQty = products.reduce((sum, item, itemIndex) => {
+                    if (itemIndex === index || item.category !== "Cafe Drink") return sum;
+                    return sum + (parseInt(document.getElementById(`qty-${itemIndex}`).value) || 0);
+                }, 0);
+                maxQty = Math.min(maxQty, Math.max(0, 2 - otherDrinkQty));
+            }
+
+            input.value = Math.min(maxQty, Math.max(0, (parseInt(input.value) || 0) + delta));
+            calculate();
+        }
+        function calculate() {
+            let totalKRW = 0;
+            let mdTotal = 0;
+            let drinkQty = 0;
+            let dessertQty = 0;
+
+            products.forEach((p, i) => {
+                const input = document.getElementById(`qty-${i}`);
+                let qty = parseInt(input.value) || 0;
+                if (p.maxQty && qty > p.maxQty) {
+                    qty = p.maxQty;
+                    input.value = qty;
+                }
+                if (p.category === "Cafe Drink" && drinkQty + qty > 2) {
+                    qty = Math.max(0, 2 - drinkQty);
+                    input.value = qty;
+                }
+                totalKRW += qty * p.price;
+                if (p.category === "Theme MD") mdTotal += qty * p.price;
+                if (p.category === "Cafe Drink") drinkQty += qty;
+                if (p.category === "Cafe Dessert") dessertQty += qty;
+            });
+
+            // 更新金額
+            const exchangeRate = parseFloat(document.getElementById('exchange-rate').value) || 44;
+            document.getElementById('krw-total').textContent = totalKRW.toLocaleString();
+            document.getElementById('twd-total').textContent = Math.round(totalKRW / exchangeRate).toLocaleString();
+            document.getElementById('md-only-total').textContent = mdTotal.toLocaleString();
+
+            // Theme MD：每滿 ₩50,000 贈 1 張小卡，每人最多 4 張
+            const rawMdCards = Math.floor(mdTotal / 50000);
+            const mdCards = Math.min(4, rawMdCards);
+            const hasReachedCardLimit = rawMdCards >= 4;
+            const remain = hasReachedCardLimit ? 0 : 50000 - (mdTotal % 50000);
+            const progress = hasReachedCardLimit ? 100 : ((mdTotal % 50000) / 50000) * 100;
+
+            let status = "";
+
+            if (mdTotal < 50000) {
+                status = `再 ₩${remain.toLocaleString()} 送第 1 張`;
+            } else if (hasReachedCardLimit) {
+                status = "已獲得 4 張小卡（已達每人上限）";
+            } else {
+                status = `已獲得 ${mdCards} 張 · 再 ₩${remain.toLocaleString()} 送第 ${mdCards + 1} 張`;
+            }
+
+            document.getElementById('md-bonus-count').textContent = mdCards;
+            document.getElementById('md-progress').style.width = progress + "%";
+            document.getElementById('md-status').textContent = status;
+
+            // 咖啡廳特典
+            document.getElementById('drink-bonus').textContent = drinkQty;
+            document.getElementById('dessert-bonus').textContent = dessertQty;
+
+            // 限制警告
+            const warn = document.getElementById('limit-warning');
+            let msg = [];
+            if (drinkQty > 2) msg.push("飲品超標(限2)");
+            if (dessertQty > 1) msg.push("甜點超標(限1)");
+            
+            if (msg.length > 0) {
+                warn.textContent = "⚠️ 注意：" + msg.join("、") + "，以上為多人累計計算。";
+                warn.classList.remove('hidden');
+            } else {
+                warn.classList.add('hidden');
+            }
+        }
+        function openImageModal(src) {
+            document.getElementById('modal-image').src = src;
+            document.getElementById('image-modal').classList.remove('hidden');
+            document.getElementById('image-modal').classList.add('flex');
+        }
+        function closeImageModal() {
+            document.getElementById('image-modal').classList.add('hidden');
+            document.getElementById('image-modal').classList.remove('flex');
+        }
+        function closeListModal() {
+            document.getElementById('list-modal').classList.add('hidden');
+            document.getElementById('list-modal').classList.remove('flex');
+        }
+        function exportList() {
+
+            let itemRows = '';
+
+            let total = 0;
+
+            products.forEach((p, i) => {
+
+                const qty = parseInt(document.getElementById(`qty-${i}`).value) || 0;
+
+                if (qty > 0) {
+
+                    const subtotal = qty * p.price;
+                    total += subtotal;
+
+                    itemRows += `
+                        <tr>
+                            <td style="padding:10px 4px;">
+                                <img 
+                                    src="${p.image || 'images/default.jpg'}"
+                                    style="
+                                        width:50px;
+                                        height:50px;
+                                        object-fit:cover;
+                                        border-radius:10px;
+                                        border:1px solid #3d1232;
+                                    ">
+                            </td>
+
+                            <td style="padding:10px 8px; vertical-align:top;">
+                                <div style="font-weight:700; color:#2b072c;">
+                                    ${p.kr || ''}
+                                </div>
+
+                                <div style="
+                                    font-size:12px;
+                                    color:#5e143b;
+                                    margin-top:4px;
+                                    line-height:1.4;
+                                ">
+                                    ${p.cn || ''}
+                                </div>
+                            </td>
+
+                            <td style="
+                                text-align:center;
+                                font-weight:700;
+                                color:#1e1b1d;
+                            ">
+                                ${qty}
+                            </td>
+
+                            <td style="
+                                text-align:right;
+                                font-weight:700;
+                                color:#ec4899;
+                            ">
+                                ₩${subtotal.toLocaleString()}
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+
+            if (itemRows === '') {
+
+                alert('尚未選擇商品');
+                return;
+            }
+
+            const exchangeRate = parseFloat(document.getElementById('exchange-rate').value) || 44;
+            const twdTotal = Math.round(total / exchangeRate);
+            const mdTotal = products.reduce((sum, product, index) => {
+                const qty = parseInt(document.getElementById(`qty-${index}`).value) || 0;
+                return product.category === "Theme MD" ? sum + qty * product.price : sum;
+            }, 0);
+            const mdCards = Math.min(4, Math.floor(mdTotal / 50000));
+            const drinkQty = products.reduce((sum, product, index) => {
+                const qty = parseInt(document.getElementById(`qty-${index}`).value) || 0;
+                return product.category === "Cafe Drink" ? sum + qty : sum;
+            }, 0);
+            const dessertQty = products.reduce((sum, product, index) => {
+                const qty = parseInt(document.getElementById(`qty-${index}`).value) || 0;
+                return product.category === "Cafe Dessert" ? sum + qty : sum;
+            }, 0);
+
+            const printWindow = window.open('', '_blank');
+
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>𝓢𝓪𝓵𝓸𝓷 𝓭𝓮 𝓛𝓮𝓫𝓸𝓶 購物清單</title>
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+                    <style>
+
+                        body {
+                            font-family:
+                                -apple-system,
+                                BlinkMacSystemFont,
+                                "Segoe UI",
+                                sans-serif;
+
+                            margin: 0;
+                            padding: 12px;
+                            /* 1. 與主頁面同步的極深紫羅蘭/魅惑暗梅漸層底色 */
+                            background: linear-gradient(180deg, #12070d 0%, #300c29 100%) !important; 
+                            background-attachment: fixed !important;
+                            color: #fff1f8; /* var(--cream) */
+
+                            display: flex;
+                            justify-content: center;
+                        }
+
+                        .receipt {
+                            width: 100%;
+                            max-width: 700px;
+                            /* 2. 購物車面板背景改為與 index 一致的白底 */
+                            background: #ffffff !important;
+                            border-radius: 20px;
+                            padding: 20px;
+                            /* 3. 採用與主畫面一致的立體陰影與淡淡的透粉邊框 */
+                            box-shadow: 0 18px 45px rgba(12, 2, 10, 0.48) !important;
+                            box-sizing: border-box;
+                            border: 1px solid rgba(255, 159, 206, 0.25) !important;
+                        }
+
+                        h1 {
+                            text-align: center;
+                            font-size: 22px;
+                            margin-bottom: 24px;
+                            letter-spacing: 2px;
+                            /* 4. 標題與 Threads 連結顏色調整 */
+                            color: #ff83bd !important; 
+                            text-shadow: 0 2px 16px rgba(255, 75, 161, 0.48);
+                            border-bottom: 2px solid rgba(255, 159, 206, 0.25);
+                            padding-bottom: 12px;
+                        }
+
+                        h1 .inline-flex {
+                            display: flex;
+                            width: fit-content;
+                            align-items: center;
+                            gap: 7px;
+                            margin: 8px auto 0;
+                            padding: 0;
+                            /* 修正 Threads 連結在白底卡片下的顏色 */
+                            color: #8e3a70 !important; 
+                            font-size: 15px;
+                            font-weight: 700;
+                            text-decoration: none;
+                            letter-spacing: 0;
+                        }
+
+                        h1 .inline-flex:hover {
+                            color: #ff5ca8 !important;
+                        }
+
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                        }
+
+                        /* 5. 表頭與內容的文字顏色（確保白底高對比可讀性） */
+                        thead {
+                            background: rgba(255, 104, 177, 0.1) !important;
+                        }
+
+                        th {
+                            padding: 12px 8px;
+                            font-size: 13px;
+                            color: #4a153b !important;
+                            border-bottom: 1px solid rgba(255, 159, 206, 0.25) !important;
+                        }
+
+                        td {
+                            border-bottom: 1px solid rgba(255, 159, 206, 0.15) !important;
+                        }
+
+                        /* 6. 總價面板調整（採用主頁面固定計價面板的優雅亮色風格） */
+                        .total-box {
+                            margin-top: 24px;
+                            background: rgba(255, 159, 206, 0.08) !important;
+                            border-radius: 16px;
+                            padding: 18px;
+                            border: 1px solid rgba(255, 159, 206, 0.25) !important;
+                            color: #2b072c !important;
+                        }
+
+                        /* 7. 特典提示框樣式調整 */
+                        /* MD 滿額贈卡框 */
+                        .bonus {
+                            margin-top: 18px;
+                            padding: 14px;
+                            background: rgba(255, 125, 188, 0.15) !important;
+                            border-left: 4px solid #ff5ca8 !important;
+                            border: 1px solid rgba(255, 159, 206, 0.25);
+                            border-left-width: 4px !important;
+                            border-radius: 12px;
+                            color: #5e143b !important;
+                            font-size: 14px;
+                            line-height: 1.7;
+                        }
+
+                        /* 咖啡廳特典框 */
+                        .bonus-cafe {
+                            margin-top: 18px;
+                            padding: 14px;
+                            background: rgba(139, 92, 246, 0.1) !important;
+                            border-left: 4px solid #8b5cf6 !important;
+                            border: 1px solid rgba(139, 92, 246, 0.2);
+                            border-left-width: 4px !important;
+                            border-radius: 12px;
+                            color: #4c1d95 !important;
+                            font-size: 14px;
+                            line-height: 1.7;
+                        }
+
+                        .footer {
+                            margin-top: 20px;
+                            text-align: center;
+                            font-size: 11px;
+                            color: #8e3a70 !important;
+                        }
+
+                        /* 8. 確保列印（紙張）時的色彩適應 */
+                        @media print {
+                            body {
+                                background: white !important;
+                                color: #000 !important;
+                                padding: 0;
+                            }
+                            .receipt {
+                                box-shadow: none !important;
+                                border-radius: 0 !important;
+                                max-width: none !important;
+                                background: white !important;
+                                border: none !important;
+                            }
+                            h1 { color: #000 !important; border-bottom-color: #ccc !important; text-shadow: none !important; }
+                            th { color: #555 !important; }
+                            .total-box { background: #f3f4f6 !important; border-color: #e5e7eb !important; color: #000 !important; }
+                            .bonus, .bonus-cafe { background: #fafafa !important; color: #000 !important; border-color: #ccc !important; }
+                        }
+
+                    </style>
+                </head>
+
+                <body>
+
+                    <div class="receipt">
+
+                        <h1>
+                            𝓢𝓪𝓵𝓸𝓷 𝓭𝓮 𝓛𝓮𝓫𝓸𝓶
+                            <a href="https://www.threads.net/@ngc2237.rose" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-2 text-base font-medium transition-colors"
+                                aria-label="Threads：@ngc2237.rose">
+                                <i class="fa-brands fa-threads"></i>
+                                <span>𝒏𝒈𝒄𝟐𝟐𝟑𝟕.𝒓𝒐𝒔𝒆</span>
+                            </a>
+                        </h1>
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th style="width:60px;"></th>
+                                    <th style="text-align:left;">商品項目</th>
+                                    <th style="width:60px;">數量</th>
+                                    <th style="width:120px; text-align:right;">小計</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                ${itemRows}
+                            </tbody>
+
+                        </table>
+
+                        <div class="total-box">
+
+                            <div style="
+                                display:flex;
+                                justify-content:space-between;
+                                font-size:18px;
+                                font-weight:700;
+                            ">
+                                <span>總計 (KRW)</span>
+                                <span>₩${total.toLocaleString()}</span>ㄒ
+                            </div>
+
+                            <div style="
+                                display:flex;
+                                justify-content:space-between;
+                                margin-top:8px;
+                                color:#f472b6;
+                                font-weight:700;
+                            ">
+                                <span>預估 (TWD)</span>
+                                <span>NT$ ${twdTotal.toLocaleString()}</span>
+                            </div>
+
+                        </div>
+
+                        <div class="bonus">
+
+                            <div style="
+                                font-weight:700;
+                                margin-bottom:6px;
+                            ">
+                                🎁 Theme MD 滿額贈卡
+                            </div>
+
+                            <div>• Theme MD 每滿 ₩50,000 贈 1 張小卡</div>
+                            <div>• 本次獲得：${mdCards} 張（每人上限 4 張）</div>
+
+                        </div>
+
+                        <div class="bonus" ; border-left-color:#3b82f6; color:#dbeafe;">
+
+                            <div style="
+                                font-weight:700;
+                                margin-bottom:6px;
+                            ">
+                                ☕ 咖啡廳特典
+                            </div>
+
+                            <div>• 飲品小卡：${drinkQty} 張（飲品每人最多 2 杯）</div>
+                            <div>• 甜點立牌組：${dessertQty} 組</div>
+
+                        </div>
+
+                        <div class="footer">
+                            Generated at ${new Date().toLocaleString()}
+                        </div>
+
+                    </div>
+
+                </body>
+                </html>
+            `);
+
+            printWindow.document.close();
+        }
+    </script>
+</body>
+</html>
